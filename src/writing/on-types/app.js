@@ -125,6 +125,7 @@
 
   const render = () => {
     document.getElementById('chart').innerHTML =
+      '<p class="sides"><span>inside the computer</span><span>outside world</span></p>' +
       '<ol aria-hidden="true"><li>memory</li><li>transport</li><li>domain</li><li>behaviour</li></ol>' +
       '<h3>Languages</h3>' + rangeList(languages) +
       '<h3>Schema formats</h3>' + rangeList(formats);

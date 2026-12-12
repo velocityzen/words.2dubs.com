@@ -235,6 +235,36 @@ h3, #levels h3, #enf h3 { font-weight: 700; letter-spacing: -.01em; }
 #key, #enf li, footer { font-size: 13px; }
 code, pre { font-family: var(--mono); }
 
+/* The ranges chart's divide: memory is inside the computer, the rest is the outside world.
+   One line runs down the whole chart at 25% of the track area; labels and notes sit above it. */
+#chart { position: relative; --track-left: calc(13rem + 20px); }
+#chart::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  bottom: 0;
+  left: calc(var(--track-left) + (100% - var(--track-left)) * .25);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+#chart .sides {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  max-width: none;
+  margin: 22px 0 0 var(--track-left);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+#chart .sides span:first-child { text-align: left; padding-right: 6px; }
+#chart .sides span:last-child { text-align: right; padding-left: 6px; }
+#chart > ol { margin-top: 6px; }
+#chart dd p, #chart h3 { position: relative; z-index: 1; width: fit-content; background: var(--alt); }
+#chart .sides { align-items: end; opacity: .5; }
+
 @media (max-width: 1100px) {
   #axis { height: 58px; }
   #axis em { display: none; }
@@ -248,5 +278,8 @@ code, pre { font-family: var(--mono); }
 @media (max-width: 600px) {
   #levels, #cols, #enf article, #chart dl { grid-template-columns: minmax(0, 1fr); }
   #chart > ol { margin-left: 0; }
+  #chart { --track-left: 0px; }
+  #chart .sides { margin-left: 0; font-size: 11px; }
+  #chart dt { position: relative; z-index: 1; background: var(--alt); }
   #chart dd { border-top: 0; padding-top: 0; }
 }

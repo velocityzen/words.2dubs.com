@@ -13,13 +13,13 @@
 </script>
 <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="{{ metadata.title }}">
 <style>
-  .words-bar { display: flex; align-items: baseline; gap: 24px; padding: 17px 21px; border-bottom: 1px solid var(--ink); background: var(--bg); color: var(--ink); text-transform: uppercase; font: 14.5px/1.6 "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; }
+  .words-bar { display: flex; align-items: flex-start; gap: 25.5px; padding: 17px 21.25px; border-bottom: 1px solid var(--ink); background: var(--bg); color: var(--ink); text-transform: uppercase; font: 14.45px/1.6 "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; }
   .words-bar .home { font-weight: 700; text-decoration: none; view-transition-name: site-name; }
   @media (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
     ::view-transition-group(site-name) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
   }
-  .words-bar nav { display: flex; gap: 24px; align-items: baseline; margin-left: auto; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+  .words-bar nav { display: flex; gap: 25.5px; align-items: baseline; margin-left: auto; view-transition-name: site-nav; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
   .words-bar a, .words-bar button { color: inherit; text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .words-bar a.home { text-decoration: none; }
   .words-bar button { font: inherit; text-transform: inherit; background: none; border: 0; padding: 0; cursor: pointer; }

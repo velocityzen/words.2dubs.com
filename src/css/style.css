@@ -49,7 +49,7 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 /* Header */
 header.site {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 1.5rem;
   padding: 1rem 1.25rem;
   border-bottom: var(--line);
@@ -59,14 +59,13 @@ header.site {
 header.site .home { margin: 0; font-size: inherit; font-weight: 700; line-height: inherit; text-decoration: none; view-transition-name: site-name; }
 
 /* Front page: the name is the masthead, sitting above the header line. */
-header.site.front { align-items: flex-start; padding: 1.25rem 1.25rem 1.5rem; }
+header.site.front { align-items: flex-start; padding: 1rem 1.25rem 1.5rem; }
 header.site.front .home {
   font-size: clamp(3rem, 14vw, 9rem);
   line-height: 0.85;
   letter-spacing: -0.06em;
   font-weight: 800;
 }
-header.site.front nav { padding-top: 0.35rem; }
 .posts { margin-top: 3rem; }
 
 /* Moving between pages: the big name shrinks into the small one (and back).
@@ -75,7 +74,7 @@ header.site.front nav { padding-top: 0.35rem; }
   @view-transition { navigation: auto; }
   ::view-transition-group(site-name) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
 }
-header.site nav { display: flex; gap: 1.5rem; align-items: baseline; margin-left: auto; }
+header.site nav { display: flex; gap: 1.5rem; align-items: baseline; margin-left: auto; view-transition-name: site-nav; }
 .theme-toggle {
   font: inherit;
   text-transform: inherit;
