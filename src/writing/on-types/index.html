@@ -3,96 +3,193 @@ title: On types
 date: 2026-12-12
 layout: standalone.njk
 feed: summary
-summary: "A type can describe bytes, a wire format, a meaning, or a behaviour. Read left to right, each level says more about a value and less about the machine. Most languages stop somewhere along the way; this piece follows one secret identity, Batman’s, along the whole scale."
+summary: "A type can describe bytes, a wire format, a meaning, or a behavior. From left to right, each level says more about a value and less about the machine. Most languages stop part of the way. This piece follows one secret identity, Batman’s, along the full scale."
 ---
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>On types · Words</title>
-<meta name="claude:search" content="A diagram of type systems as a scale of four levels: memory types (bytes, layouts), transport types (wire encodings such as JSON and Protocol Buffers), domain types (validated values with meaning, as in Ada ranges or io-ts) and behaviour types (typestate, ownership, effects). It follows one secret identity (Batman’s) through every level, shows how far languages and schema formats reach, and who enforces domain rules. A black-and-white explainer with cyan and yellow accents.">
-<link rel="stylesheet" href="style.css">
-</head>
-<body class="light">
-<script src="app.js"></script>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>On types · Words</title>
+        <meta
+            name="claude:search"
+            content="A diagram of type systems as a scale of four levels: memory types (bytes, layouts), transport types (wire encodings such as JSON and Protocol Buffers), domain types (validated values with meaning, as in Ada ranges or io-ts) and behavior types (typestate, ownership, effects)."
+        />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body class="light">
+        <script src="app.js"></script>
 
-<header>
- <h1>A type can describe bytes, a wire format, a meaning, or a behaviour</h1>
- <p>Read left to right, each level says more about a value and less about the machine. Most languages stop somewhere along the way. Below, one secret identity, Batman’s, travels the whole scale.</p>
-</header>
+        <header>
+            <h1>
+                A type can describe bytes, a wire format, a meaning, or a
+                behavior
+            </h1>
+            <p>
+                From left to right, each level says more about a value and less
+                about the machine. Most languages stop part of the way.
+            </p>
+        </header>
 
-<main>
-<section id="scale" aria-label="The scale">
- <div id="axis" aria-hidden="true">
-  <em>closer to the machine</em><em>closer to the problem</em>
-  <i style="--x:25%">serialize</i><i style="--x:50%">parse</i><i style="--x:75%">use</i>
-  <small style="--x:12.5%">memory</small><small style="--x:37.5%">transport</small><small style="--x:62.5%">domain</small><small style="--x:87.5%">behaviour</small>
- </div>
- <div id="levels">
-  <article>
-   <h2>Memory</h2>
-   <h3>These bytes have this layout.</h3>
-   <p>Size, alignment, and how to read the bits: integers, floats, pointers, arrays, structs.</p>
-   <figure><pre>char alias[12] =
+        <main>
+            <section id="scale" aria-label="The scale">
+                <div id="axis" aria-hidden="true">
+                    <em>closer to the machine</em><em>closer to the problem</em>
+                    <i style="--x: 25%">serialize</i
+                    ><i style="--x: 50%">parse</i><i style="--x: 75%">use</i>
+                    <small style="--x: 12.5%">memory</small
+                    ><small style="--x: 37.5%">transport</small
+                    ><small style="--x: 62.5%">domain</small
+                    ><small style="--x: 87.5%">behavior</small>
+                </div>
+                <div id="levels">
+                    <article>
+                        <h2>Memory</h2>
+                        <h3>These bytes have this layout.</h3>
+                        <p>
+                            The type gives the size of the value, its alignment
+                            (the addresses where it can start), and how to read
+                            the bits. Integers, floats, pointers, arrays, and
+                            structs are memory types.
+                        </p>
+                        <figure>
+                            <pre>char alias[12] =
   <mark>"Bruce Wayne"</mark>;
 <span>42727563 65205761</span>
-<span>796e6500</span></pre><figcaption>its 12 bytes in memory: ASCII, then a zero to end the string</figcaption></figure>
-   <p>The type knows it is 12 bytes. It has no idea they are a secret.</p>
-  </article>
-  <article>
-   <h2>Transport</h2>
-   <h3>This value has this form on the wire.</h3>
-   <p>A byte representation of its own, apart from memory: field tags and varints, or UTF-8 text. Both ends must agree on it.</p>
-   <figure><pre>{"alias":
+<span>796e6500</span></pre>
+                            <figcaption>
+                                its 12 bytes in memory: ASCII, then a zero to
+                                end the string
+                            </figcaption>
+                        </figure>
+                        <p>
+                            The type knows that it is 12 bytes. It does not know
+                            that the bytes are a secret.
+                        </p>
+                    </article>
+                    <article>
+                        <h2>Transport</h2>
+                        <h3>This value has this form on the wire.</h3>
+                        <p>
+                            The value gets a second byte form, separate from
+                            memory. Binary formats use field tags and varints
+                            (integers that take fewer bytes when they are
+                            small). Text formats use UTF-8. The sender and the
+                            receiver must agree on the form.
+                        </p>
+                        <figure>
+                            <pre>{"alias":
   <mark>"Bruce Wayne"</mark>}
 <span>0a 0b <mark>42727563</mark></span>
-<span><mark>65205761 796e65</mark></span></pre><figcaption>JSON: 23 bytes of text, the secret in plain sight. Protobuf: a field tag (0a), a length (0b), then the same 11 bytes.</figcaption></figure>
-   <p>The encoding is checked. What the value means is not.</p>
-  </article>
-  <article>
-   <h2>Domain</h2>
-   <h3>This value means something, and its rules hold.</h3>
-   <p>Invariants and intent: an email, a non-empty list, a power level from 0 to 100, a hero’s secret identity.</p>
-   <figure><pre>Secret(<mark>"Bruce Wayne"</mark>)</pre><figcaption>a wrapper that prints as Secret(••••)</figcaption></figure>
-   <p>Logging it shows ••••, and an empty name is never built.</p>
-  </article>
-  <article>
-   <h2>Behaviour</h2>
-   <h3>This value may only be used this way.</h3>
-   <p>Order, count and side effects: which operations are allowed, when, and how many times.</p>
-   <figure><pre>unmask(<mark>batman</mark>); // ok
-unmask(<mark>batman</mark>); // error</pre><figcaption>unmask() uses up a Hero&lt;Masked&gt; and returns a Hero&lt;Unmasked&gt;</figcaption></figure>
-   <p>The secret comes out once, and only from a hero who still had it.</p>
-  </article>
- </div>
-</section>
+<span><mark>65205761 796e65</mark></span></pre>
+                            <figcaption>
+                                JSON: 23 bytes of text, the secret in plain
+                                sight. Protobuf: a field tag (0a), a length
+                                (0b), then the same 11 bytes.
+                            </figcaption>
+                        </figure>
+                        <p>
+                            The decoder checks the encoding. Nothing checks what
+                            the value means.
+                        </p>
+                    </article>
+                    <article>
+                        <h2>Domain</h2>
+                        <h3>This value means something, and its rules hold.</h3>
+                        <p>
+                            The type states what the value means and which rules
+                            (invariants) always hold for it. Examples are an
+                            email address, a non-empty list, a power level from
+                            0 to 100, and the secret identity of a hero.
+                        </p>
+                        <figure>
+                            <pre>Secret(<mark>"Bruce Wayne"</mark>)</pre>
+                            <figcaption>
+                                a wrapper that prints as Secret(••••)
+                            </figcaption>
+                        </figure>
+                        <p>
+                            A log shows ••••. The wrapper does not accept an
+                            empty name.
+                        </p>
+                    </article>
+                    <article>
+                        <h2>Behavior</h2>
+                        <h3>You can use this value only in this way.</h3>
+                        <p>
+                            The type controls the order, the count, and the side
+                            effects of operations. It says which operations you
+                            can call, when, and how many times.
+                        </p>
+                        <figure>
+                            <pre>
+unmask(<mark>batman</mark>); // ok
+unmask(<mark>batman</mark>); // error</pre>
+                            <figcaption>
+                                unmask() uses up a Hero&lt;Masked&gt; and
+                                returns a Hero&lt;Unmasked&gt;
+                            </figcaption>
+                        </figure>
+                        <p>
+                            The secret comes out once, and only from a hero who
+                            still has it.
+                        </p>
+                    </article>
+                </div>
+            </section>
 
-<section id="ranges">
- <h2>Languages and formats are ranges, not points</h2>
- <p>Most languages cover a stretch of the scale. Libraries often carry them further, or fill a level the language leaves out. Few reach behaviour. Schema formats spread out the same way.</p>
- <div id="chart"></div>
- <ul id="key"><li><i></i>the language's or format's own types</li><li><i></i>added by libraries or runtime checks</li><li>a gap: nothing at that level</li><li>placement is a judgment call, not a measurement</li></ul>
-</section>
+            <section id="ranges">
+                <h2>Languages and formats are ranges, not points</h2>
+                <p>
+                    Most languages cover a part of the scale. Libraries often
+                    extend that part, or fill a level that the language leaves
+                    out. Few languages reach behavior. Schema formats spread out
+                    in the same way.
+                </p>
+                <div id="chart"></div>
+                <ul id="key">
+                    <li><i></i>types of the language or format itself</li>
+                    <li><i></i>added by libraries or runtime checks</li>
+                    <li>a gap: nothing at that level</li>
+                    <li>
+                        the position of each bar is an opinion, not a
+                        measurement
+                    </li>
+                </ul>
+            </section>
 
-<section id="examples">
- <h2>More examples at each level</h2>
- <div id="cols"></div>
-</section>
+            <section id="examples">
+                <h2>More examples at each level</h2>
+                <div id="cols"></div>
+            </section>
 
-<section id="enforcement">
- <h2>Who enforces a domain rule</h2>
- <p>A domain type is strongest when one declaration is enforced twice: by the compiler wherever it can prove the rule, and by the runtime where data arrives from transport. Most languages give you only one half.</p>
- <div id="enf"></div>
-</section>
+            <section id="enforcement">
+                <h2>Who enforces a domain rule</h2>
+                <p>
+                    A domain type is strongest when two parts enforce one
+                    declaration. The compiler enforces the rule where it can
+                    prove it. The runtime enforces the rule where data comes in
+                    from transport. Most languages give you only one of the two.
+                </p>
+                <div id="enf"></div>
+            </section>
 
-<section id="notes">
- <h2>Where one level ends and the next begins</h2>
- <ul></ul>
-</section>
-</main>
+            <section id="notes">
+                <h2>Where one level ends and the next begins</h2>
+                <ul></ul>
+            </section>
+        </main>
 
-<footer>Further reading: Alexis King, <a href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/">Parse, don’t validate</a> (2019) · Scott Wlaschin, <i>Domain Modeling Made Functional</i> (2018) · Yaron Minsky, “make illegal states unrepresentable”.</footer>
-
-</body>
+        <footer>
+            Further reading: Alexis King,
+            <a
+                href="https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/"
+                >Parse, don’t validate</a
+            >
+            (2019) · Scott Wlaschin,
+            <i>Domain Modeling Made Functional</i> (2018) · Yaron Minsky, “make
+            illegal states unrepresentable”.
+        </footer>
+    </body>
 </html>

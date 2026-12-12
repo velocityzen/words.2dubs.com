@@ -26,29 +26,29 @@
   const plain = (s) => s.replace(/`/g, '');
 
   // ---------------------------------------------------------------- data
-  // Ranges chart. Levels: memory 0-25, transport 25-50, domain 50-75, behaviour 75-100.
+  // Ranges chart. Levels: memory 0-25, transport 25-50, domain 50-75, behavior 75-100.
   // [name, segments [start %, end %, 'o' own types | 'l' libraries], note]
   const languages = [
     ['WebAssembly', [[0, 9, 'o']], 'four value types: `i32`, `i64`, `f32`, `f64`'],
-    ['C', [[0, 22, 'o']], 'structs name a layout, `typedef` is only an alias, enums are ints'],
-    ['Go', [[3, 35, 'o']], '`type UserID string` is a distinct type; struct tags tie fields to JSON'],
-    ['Clojure', [[27, 41, 'o'], [41, 66, 'l']], 'plain EDN data; spec, Malli or Schema add runtime contracts'],
-    ['JavaScript, Python, Lua', [[27, 43, 'o'], [43, 63, 'l']], 'values are already JSON-shaped; Zod or Pydantic add domain checks'],
-    ['TypeScript', [[27, 52, 'o'], [52, 84, 'l']], 'structural shapes and branded types; io-ts or Zod add runtime checks, Effect-TS typed effects'],
-    ['Ada', [[0, 62, 'o']], 'representation clauses can lay out a wire format; range types and predicates reach domain'],
-    ['OCaml, F#', [[18, 25, 'o'], [25, 50, 'l'], [50, 64, 'o']], 'wire formats come from ppx or type providers; algebraic types and F# units of measure'],
-    ['Haskell', [[18, 25, 'o'], [25, 50, 'l'], [50, 84, 'o']], 'aeson handles the wire; newtypes, algebraic types, `IO` in the type, Linear Haskell'],
-    ['Swift', [[4, 82, 'o']], 'the compiler synthesizes `Codable`; enums with payloads, failable inits; `~Copyable`, `async`, typed `throws`'],
-    ['Rust', [[0, 25, 'o'], [25, 50, 'l'], [50, 88, 'o']], 'layout control; serde handles the wire; newtypes, enums, and ownership as affine types'],
-    ['Koka, Unison', [[50, 60, 'o'], [75, 92, 'o']], "algebraic types, then effect types in every function's signature"],
-    ['Idris, Agda, Lean', [[50, 100, 'o']], 'dependent types: a type can carry a proof, or a protocol'],
+    ['C', [[0, 22, 'o']], 'structs name a layout, `typedef` makes only an alias, and enums are ints'],
+    ['Go', [[3, 35, 'o']], '`type UserID string` is a distinct type, and struct tags map fields to JSON'],
+    ['Clojure', [[27, 41, 'o'], [41, 66, 'l']], 'plain EDN data, with runtime contracts from spec, Malli, or Schema'],
+    ['JavaScript, Python, Lua', [[27, 43, 'o'], [43, 63, 'l']], 'values already have the shape of JSON, and Zod or Pydantic add domain checks'],
+    ['TypeScript', [[27, 52, 'o'], [52, 84, 'l']], 'structural shapes and branded types, with runtime checks from io-ts or Zod and typed effects from Effect-TS'],
+    ['Ada', [[0, 62, 'o']], 'representation clauses can set a wire layout, and range types and predicates reach domain'],
+    ['OCaml, F#', [[18, 25, 'o'], [25, 50, 'l'], [50, 64, 'o']], 'wire formats from ppx or type providers, plus algebraic types and F# units of measure'],
+    ['Haskell', [[18, 25, 'o'], [25, 50, 'l'], [50, 84, 'o']], 'aeson for the wire, plus newtypes, algebraic types, `IO` in the type, and Linear Haskell'],
+    ['Swift', [[4, 82, 'o']], 'the compiler generates `Codable`, plus enums with payloads, failable inits, `~Copyable`, `async`, and typed `throws`'],
+    ['Rust', [[0, 25, 'o'], [25, 50, 'l'], [50, 88, 'o']], 'layout control, serde for the wire, newtypes, enums, and ownership as affine types (each value used at most once)'],
+    ['Koka, Unison', [[50, 60, 'o'], [75, 92, 'o']], 'algebraic types, then effect types in the signature of every function'],
+    ['Idris, Agda, Lean', [[50, 100, 'o']], 'dependent types (types that contain values), so a type can carry a proof or a protocol'],
   ];
 
   const formats = [
     ["Cap'n Proto, FlatBuffers, Arrow", [[9, 36, 'o']], 'memory layouts sent as they are'],
-    ['Protocol Buffers', [[15, 41, 'o'], [41, 51, 'l']], '`int32`, `sint64` and `fixed64` are memory choices; protovalidate adds field rules'],
-    ['JSON Schema', [[27, 52, 'o']], 'shape, plus `minimum`, `pattern` and `enum`; it validates, it does not parse'],
-    ['XSD', [[27, 55, 'o']], 'named restricted types, like a PowerLevel from 0 to 100; still validation only'],
+    ['Protocol Buffers', [[15, 41, 'o'], [41, 51, 'l']], '`int32`, `sint64`, and `fixed64` are memory choices, and protovalidate adds field rules'],
+    ['JSON Schema', [[27, 52, 'o']], 'shape, plus `minimum`, `pattern`, and `enum`, but it only validates and does not parse'],
+    ['XSD', [[27, 55, 'o']], 'named restricted types, such as a PowerLevel from 0 to 100, but validation only'],
   ];
 
   // Examples: [level, [[group, [[name, note]]]]]
@@ -70,9 +70,9 @@
       ['Config languages', [['CUE', '`int & >=0 & <=100`'], ['Pkl', '`Int(isBetween(0, 100))`']]],
       ['Databases', [['PostgreSQL `CREATE DOMAIN`', 'plus `CHECK` constraints']]],
     ]],
-    ['Behaviour', [
+    ['Behavior', [
       ['Typestate', [['Rust builders and typestate crates', '`Connection<Open>` has `send()`, `Connection<Closed>` does not'], ['Phantom types', 'Haskell, Scala, TypeScript']]],
-      ['Linear and affine types', [['Rust ownership', 'a moved value cannot be used again'], ['Swift noncopyable types', '`~Copyable`, `consuming`, `borrowing`'], ['Linear Haskell', ''], ['Idris 2 quantities', 'used 0, 1 or many times']]],
+      ['Linear and affine types', [['Rust ownership', 'you cannot use a moved value again'], ['Swift noncopyable types', '`~Copyable`, `consuming`, `borrowing`'], ['Linear Haskell', ''], ['Idris 2 quantities', 'used 0, 1 or many times']]],
       ['Session types', [['Links', ''], ['Scribble', 'multiparty protocols'], ['Rust session-types crate', 'send an Int, receive a Bool, close']]],
       ['Effect types', [['Koka, Unison abilities', ''], ['Effect-TS', '`Effect<A, E, R>`'], ['Haskell `IO`', ''], ['Swift `async`, `throws(E)`, `Sendable`', 'effects and isolation in the signature'], ['Java checked exceptions', 'an early, narrow form']]],
     ]],
@@ -86,21 +86,21 @@
   const CHECKER = ['checker', 'on'];
   const NONE = ['none', 'none'];
   const enforcement = [
-    ['The language, at compile time and at runtime', LANGUAGE, LANGUAGE, 'Ada range types and 2012 predicates, with SPARK proving the rest; Nim `range[0..100]`; Pascal subranges'],
-    ['The language gives identity, you write the check', LANGUAGE, YOUR_CODE, 'newtypes with smart constructors in Rust and Haskell; Swift structs with a failable `init?`; Kotlin value classes with `init { require(...) }`; Scala opaque types'],
-    ['A library bridges compiler and runtime', LIBRARY, LIBRARY, 'io-ts derives the static type from its runtime codec; Iron checks literals at compile time and `refineEither` at runtime; Pydantic reads type hints at runtime'],
-    ['The language, at runtime only', NONE, LANGUAGE, 'Eiffel contracts, which AutoProof, a separate tool, can prove; CUE and Pkl, which check types and values together when a config is evaluated'],
+    ['The language, at compile time and at runtime', LANGUAGE, LANGUAGE, 'Ada range types and 2012 predicates (SPARK proves the rest), Nim `range[0..100]`, Pascal subranges'],
+    ['The language gives identity, you write the check', LANGUAGE, YOUR_CODE, 'newtypes with smart constructors in Rust and Haskell, Swift structs with a failable `init?`, Kotlin value classes with `init { require(...) }`, Scala opaque types'],
+    ['A library bridges compiler and runtime', LIBRARY, LIBRARY, 'io-ts derives the static type from its runtime codec. Iron checks literals at compile time and uses `refineEither` at runtime. Pydantic reads type hints at runtime.'],
+    ['The language, at runtime only', NONE, LANGUAGE, 'Eiffel contracts, which a separate tool, AutoProof, can prove. CUE and Pkl, which check types and values together when they evaluate a configuration.'],
     ['A library, at runtime only', NONE, LIBRARY, 'Clojure spec, Malli'],
-    ['Compile time only', CHECKER, NONE, 'Liquid Haskell, TypeScript branded types: both are erased, so incoming data needs a separate check'],
+    ['Compile time only', CHECKER, NONE, 'Liquid Haskell, TypeScript branded types. The compiler erases both, so incoming data needs a separate check.'],
   ];
 
   // Where one level ends and the next begins: [title, text]
   const notes = [
-    ['One question runs the whole axis', 'The axis is “what does the type promise?”: a layout, then a wire form, then a meaning, then a way of use. C stops at the first one: `typedef int hero_id;` is still an `int`, so a villain id fits where a hero id should go.'],
-    ['Transport has bytes of its own', 'A wire format is a second representation, separate from memory: varints, field tags, byte order, UTF-8 text. Both ends must agree on it, whatever each side does in memory. Dynamic languages blur the line, because a JavaScript object already looks like JSON.'],
-    ['Standards keep trying to merge transport with memory', "Cap'n Proto, FlatBuffers, SBE and Apache Arrow make the wire layout the memory layout, so reading needs no decode step. Protobuf's `double` and `fixed64` already send the memory bytes behind a tag. At the other edge, Avro's logical types and JSON Schema's `format` and `pattern` reach into domain."],
-    ['Moving into domain is a parse step', 'Data arrives as transport and becomes domain only when something checks it and hands back a stronger type. Staying on the left has names too: stringly typed code and primitive obsession.'],
-    ['Domain is about states, behaviour about transitions', "Domain types make illegal states unrepresentable. Behaviour types make illegal transitions fail to compile. As a domain type, whether a hero is masked is a value you check; as typestate, `unmask()` on a hero already unmasked is a compile error."],
+    ['One question for the whole axis', 'Each level answers one question: what does the type promise? The answers are a layout, a wire form, a meaning, and a way of use. C stops at the first answer. `typedef int hero_id;` is still an `int`, so a villain id fits where only a hero id belongs.'],
+    ['Transport has bytes of its own', 'A wire format is a second representation, separate from memory. It sets the varints, the field tags, the byte order, or the UTF-8 text. Both ends must agree on it, whatever each side does in memory. In dynamic languages the line is less clear, because a JavaScript object already looks like JSON.'],
+    ['Some standards merge transport with memory', "Cap'n Proto, FlatBuffers, SBE, and Apache Arrow use the memory layout as the wire layout, so a reader decodes nothing. The `double` and `fixed64` types of Protobuf already send the memory bytes after a tag. At the other edge, the logical types of Avro and the `format` and `pattern` keywords of JSON Schema reach into domain."],
+    ['A parse step moves data into domain', 'Data arrives in transport form. It becomes a domain value only when a parser checks it and returns a stronger type. Code that stays on the left also has names: stringly typed code (strings for everything) and primitive obsession (plain numbers and strings in place of domain types).'],
+    ['Domain types control states, behavior types control transitions', 'Domain types make illegal states unrepresentable. Behavior types make illegal transitions fail to compile. In a domain type, the mask of a hero is a value that you check at runtime. With typestate (a type that records the current state), a call to `unmask()` on a hero who is already unmasked is a compile error.'],
   ];
 
   // -------------------------------------------------------------- render
@@ -126,7 +126,7 @@
   const render = () => {
     document.getElementById('chart').innerHTML =
       '<p class="sides"><span>inside the computer</span><span>outside world</span></p>' +
-      '<ol aria-hidden="true"><li>memory</li><li>transport</li><li>domain</li><li>behaviour</li></ol>' +
+      '<ol aria-hidden="true"><li>memory</li><li>transport</li><li>domain</li><li>behavior</li></ol>' +
       '<h3>Languages</h3>' + rangeList(languages) +
       '<h3>Schema formats</h3>' + rangeList(formats);
     document.getElementById('cols').innerHTML = examples.map(exampleColumn).join('');
