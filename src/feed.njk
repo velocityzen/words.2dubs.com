@@ -1,0 +1,39 @@
+---
+permalink: /feed.xml
+eleventyExcludeFromCollections: true
+---
+{#-
+  Atom feed of the latest 20 pieces.
+  A piece with `feed: summary` (like a standalone page that needs its own scripts)
+  sends its `summary` and a link instead of its full content.
+-#}
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ metadata.language }}">
+  <title>{{ metadata.title }}</title>
+  <subtitle>{{ metadata.description }}</subtitle>
+  <link href="{{ permalink | htmlBaseUrl(metadata.url) }}" rel="self" />
+  <link href="{{ metadata.url }}/" />
+  <updated>{{ collections.writing | getNewestCollectionItemDate | dateToRfc3339 }}</updated>
+  <id>{{ metadata.url }}/</id>
+  <author>
+    <name>{{ metadata.author or metadata.title }}</name>
+  </author>
+  {%- for post in collections.writing | eleventyFeedSortByDate | eleventyFeedHead(20) %}
+  {%- set absolutePostUrl %}{{ post.url | htmlBaseUrl(metadata.url) }}{% endset %}
+  <entry>
+    <title>{{ post.data.title }}</title>
+    <link href="{{ absolutePostUrl }}" />
+    <updated>{{ post.date | dateToRfc3339 }}</updated>
+    <id>{{ absolutePostUrl }}</id>
+    {%- if post.data.summary %}
+    <summary>{{ post.data.summary }}</summary>
+    {%- endif %}
+    {%- if post.data.feed == "summary" %}
+    {%- set teaser %}<p>{{ post.data.summary }}</p><p><a href="{{ absolutePostUrl }}">Read “{{ post.data.title }}” on {{ metadata.url | replace("https://", "") }}</a>. It's interactive, so it's best seen there.</p>{% endset %}
+    <content type="html">{{ teaser }}</content>
+    {%- else %}
+    <content type="html">{{ post.content | renderTransforms(post.data.page, metadata.url) }}</content>
+    {%- endif %}
+  </entry>
+  {%- endfor %}
+</feed>

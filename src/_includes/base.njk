@@ -1,0 +1,43 @@
+<!doctype html>
+{%- set lock = scheme if (scheme == "light" or scheme == "dark") else "" -%}
+<html lang="{{ metadata.language }}"{% if lock %} data-theme="{{ lock }}" data-locked{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} · {% endif %}{{ metadata.title }}</title>
+  <meta name="description" content="{{ description or metadata.description }}">
+  <script>
+    // Apply a saved theme before the page paints, so there's no flash.
+    // A piece that locks itself to light or dark (`scheme:` at the top of its file) ignores it.
+    try { var r = document.documentElement, t = localStorage.getItem("theme"); if (!r.hasAttribute("data-locked") && (t === "light" || t === "dark")) r.dataset.theme = t; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/css/style.css">
+  {%- set themeStyles = theme | themeCss(themes) %}
+  {%- if themeStyles %}
+  <style>{{ themeStyles | safe }}</style>
+  {%- endif %}
+  <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="{{ metadata.title }}">
+</head>
+<body>
+  {%- set front = page.url == "/" %}
+  <header class="site{% if front %} front{% endif %}">
+    {#- The front page shows the name big; other pages show it small, as a link home.
+        Both carry the same view-transition-name, so moving between pages morphs one into the other. #}
+    {%- if front %}
+    <h1 class="home">{{ metadata.title }}</h1>
+    {%- else %}
+    <a href="/" class="home">{{ metadata.title }}</a>
+    {%- endif %}
+    <nav>
+      <a href="/about/">About</a>
+      <a href="/feed.xml">Feed</a>
+      <button type="button" class="theme-toggle" hidden></button>
+    </nav>
+  </header>
+  <main>
+    {{ content | safe }}
+  </main>
+  <footer class="site">{{ metadata.url | replace("https://", "") }} / pieces: {{ collections.writing | length }}</footer>
+  <script src="/js/theme.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "layout": "post.njk",
+  "tags": "writing",
+  "permalink": "/{{ page.fileSlug }}/"
+}

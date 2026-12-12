@@ -1,0 +1,43 @@
+{#-
+  For pieces that are complete HTML pages with their own styles and scripts.
+  The page is left as it is, plus:
+  - the site's header bar, with its theme switch (styles scoped to .words-bar,
+    using the page's own --ink and --bg colours)
+  - the script that applies a saved theme before the page paints, and the switch's script
+  - the feed link
+  A page reads the theme from data-theme on <html> ("light" or "dark"; missing = follow the device).
+-#}
+{%- set headExtra -%}
+<script>
+  try { var r = document.documentElement, t = localStorage.getItem("theme"); if (t === "light" || t === "dark") r.dataset.theme = t; } catch (e) {}
+</script>
+<link rel="alternate" type="application/atom+xml" href="/feed.xml" title="{{ metadata.title }}">
+<style>
+  .words-bar { display: flex; align-items: baseline; gap: 24px; padding: 17px 21px; border-bottom: 1px solid var(--ink); background: var(--bg); color: var(--ink); text-transform: uppercase; font: 14.5px/1.6 "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; }
+  .words-bar .home { font-weight: 700; text-decoration: none; view-transition-name: site-name; }
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(site-name) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+  }
+  .words-bar nav { display: flex; gap: 24px; align-items: baseline; margin-left: auto; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+  .words-bar a, .words-bar button { color: inherit; text-decoration: underline; text-decoration-color: currentColor; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .words-bar a.home { text-decoration: none; }
+  .words-bar button { font: inherit; text-transform: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  .words-bar a:hover, .words-bar button:hover { background: var(--ink); color: var(--bg); text-decoration: none; }
+</style>
+{%- endset -%}
+{%- set bar -%}
+<div class="words-bar" role="banner">
+  <a href="/" class="home">{{ metadata.title }}</a>
+  <nav>
+    <a href="/about/">About</a>
+    <a href="/feed.xml">Feed</a>
+    <button type="button" class="theme-toggle" hidden></button>
+  </nav>
+</div>
+{%- endset -%}
+{{ content
+  | injectBefore("</head>", headExtra + "\n")
+  | injectAfter("<body", "\n" + bar, true)
+  | injectBefore("</body>", '<script src="/js/theme.js"></script>\n')
+  | safe }}

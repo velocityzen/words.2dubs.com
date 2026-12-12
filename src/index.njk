@@ -1,0 +1,15 @@
+---
+layout: base.njk
+---
+<ol class="posts">
+{%- set total = collections.writing | length %}
+{%- for post in collections.writing | reverse %}
+  <li>
+    <a href="{{ post.url }}">
+      <span class="n">{{ (total - loop.index0) | pad }}</span>
+      <span>{{ post.data.title }}</span>
+      <time datetime="{{ post.date | isoDate }}">{{ post.date | isoDate }}</time>
+    </a>
+  </li>
+{%- endfor %}
+</ol>

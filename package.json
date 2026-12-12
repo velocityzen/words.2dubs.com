@@ -1,0 +1,15 @@
+{
+  "name": "words.2dubs.com",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "eleventy --serve",
+    "build": "eleventy",
+    "deploy": "eleventy && wrangler deploy"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy-plugin-rss": "^3.1.0",
+    "wrangler": "^4.173.1"
+  }
+}
